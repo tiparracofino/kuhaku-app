@@ -367,12 +367,31 @@
         .ni.on svg { stroke: var(--gold); }
         .ni.on .nt { color: var(--gold); }
         .nd { position: absolute; top: 2px; right: 8px; width: 6px; height: 6px; background: var(--red); border-radius: 50%; display: none; }
+
+        .photo-box { width:100%; max-width:340px; margin:0 auto 18px; }
+        .photo-preview { width:100%; height:150px; object-fit:cover; border:1px solid var(--gold-ghost); border-radius:var(--radius); display:none; margin-bottom:8px; }
+        .photo-actions { display:flex; gap:8px; }
+        .photo-btn { flex:1; padding:10px; background:var(--surface); color:var(--gold); border:1px solid var(--gold-ghost); border-radius:var(--radius); font-size:.65rem; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+        .step-sugs { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+        .step-sug { padding:6px 10px; background:var(--surface); color:var(--text-muted); border:1px solid var(--gold-ghost); border-radius:14px; font-size:.7rem; cursor:pointer; }
+        .step-sug:active { color:var(--gold); border-color:var(--gold); }
+        input[type="date"].fg-input { color-scheme:dark; }
+        .ic-thumb { width:52px; height:52px; object-fit:cover; border-radius:var(--radius); border:1px solid var(--gold-ghost); flex-shrink:0; }
+        .ic-next { font-size:.72rem; color:var(--text-main); margin-top:8px; }
+        .ic-next b { color:var(--gold); font-weight:600; }
+        .ic-due { font-size:.65rem; color:var(--text-muted); margin-top:3px; letter-spacing:1px; }
+        .ic-due.today { color:var(--gold); font-weight:700; }
+        .ic-due.overdue { color:var(--red); font-weight:700; }
+        .today-box { width:92%; margin:18px auto 0; }
+        .today-title { font-size:.55rem; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin-bottom:10px; text-align:center; }
+        .today-empty { text-align:center; color:var(--text-muted); font-size:.8rem; padding:12px; }
+        .cha-thumb { width:44px; height:44px; object-fit:cover; border-radius:var(--radius); border:1px solid var(--gold-ghost); margin-right:10px; flex-shrink:0; }
     </style>
 </head>
 <body>
 
 <div id="screen-home" class="screen active">
-    <div class="home-header"><div class="home-greeting jp" id="greeting">空白</div><div class="home-ver">v23</div></div>
+    <div class="home-header"><div class="home-greeting jp" id="greeting">空白</div><div class="home-ver">v24</div></div>
     <div class="enso-container">
         <div class="enso">
             <!-- Trazos del enso dorados -->
@@ -393,6 +412,7 @@
         <div class="stat-cell" onclick="go('screen-list',navButtons[3])"><div class="stat-num jp" id="stat-pending">0</div><div class="stat-lbl">pendiente</div></div>
         <div class="stat-cell"><div class="stat-num jp red" id="stat-sold">0</div><div class="stat-lbl">vendidos</div></div>
     </div>
+    <div class="today-box"><div class="today-title">今日 · hoy · máximo 3</div><div id="today-list"></div></div>
     <div class="koan"><div class="koan-text jp" id="koan-text"></div></div>
 </div>
 
@@ -403,6 +423,9 @@
     <div class="fg"><div class="fg-label">espacio</div><div class="chips" id="add-chips"></div></div>
     <div class="fg"><div class="fg-label">decisión</div><div class="dg" id="decision-grid"></div></div>
     <div class="pb" id="price-box"><div class="fg-label" style="color:var(--red)">precio estimado</div><input class="pb-inp jp" type="number" id="inp-price" placeholder="0€" inputmode="decimal"></div>
+    <div class="fg"><div class="fg-label">foto (opcional)</div><div class="photo-box"><img class="photo-preview" id="add-photo-preview" alt="Foto del objeto"><div class="photo-actions"><button type="button" class="photo-btn" onclick="document.getElementById('add-photo').click()">Añadir foto</button><button type="button" class="photo-btn" id="add-photo-remove" style="display:none" onclick="clearPhoto('add')">Quitar</button></div><input type="file" id="add-photo" accept="image/*" style="display:none" onchange="handlePhoto(this,'add')"></div></div>
+    <div class="fg"><div class="fg-label">siguiente paso</div><input class="fg-input jp" type="text" id="inp-next" placeholder="¿Qué toca hacer con él?" autocomplete="off"><div class="step-sugs" id="add-step-sugs"></div></div>
+    <div class="fg"><div class="fg-label">fecha objetivo</div><input class="fg-input jp" type="date" id="inp-due"></div>
     <button class="cta" onclick="saveNewItem()">REGISTRAR</button>
 </div>
 
@@ -442,6 +465,9 @@
     <div class="fg" style="max-width:340px"><div class="fg-label">nombre</div><input class="fg-input jp" type="text" id="ed-name" autocomplete="off"></div>
     <div class="fg" style="max-width:340px"><div class="fg-label">unidades</div><div class="qty-row"><button class="q-btn" onclick="adjustQty('edit',-1)">−</button><span class="q-val jp" id="edit-qty">1</span><button class="q-btn" onclick="adjustQty('edit',1)">+</button></div></div>
     <div class="fg" style="max-width:340px"><div class="fg-label">espacio</div><div class="chips" id="ed-chips"></div></div>
+    <div class="fg" style="max-width:340px"><div class="fg-label">foto (opcional)</div><div class="photo-box"><img class="photo-preview" id="ed-photo-preview" alt="Foto del objeto"><div class="photo-actions"><button type="button" class="photo-btn" onclick="document.getElementById('ed-photo').click()">Añadir foto</button><button type="button" class="photo-btn" id="ed-photo-remove" style="display:none" onclick="clearPhoto('edit')">Quitar</button></div><input type="file" id="ed-photo" accept="image/*" style="display:none" onchange="handlePhoto(this,'edit')"></div></div>
+    <div class="fg" style="max-width:340px"><div class="fg-label">siguiente paso</div><input class="fg-input jp" type="text" id="ed-next" placeholder="¿Qué toca hacer con él?" autocomplete="off"><div class="step-sugs" id="ed-step-sugs"></div></div>
+    <div class="fg" style="max-width:340px"><div class="fg-label">fecha objetivo</div><input class="fg-input jp" type="date" id="ed-due"></div>
     <button class="cta" onclick="saveEdit()">GUARDAR</button><button class="cta2" onclick="closeOverlay('ov-edit')">CANCELAR</button>
 </div>
 <div id="ov-sold" class="ov" style="justify-content:center;z-index:3000;"><div class="ov-t jp">売 Vendido</div><p style="font-size:0.8rem;color:var(--gold);margin-bottom:20px;">¿Precio final de venta?</p><div class="fg" style="max-width:260px"><input class="pb-inp jp" type="number" id="sold-price" placeholder="0€" inputmode="decimal" style="font-size:2.4rem;"></div><button class="cta red" onclick="confirmSold()">CONFIRMAR</button><button class="cta2" onclick="closeOverlay('ov-sold')">CANCELAR</button></div>
@@ -468,15 +494,23 @@ var GROUP_KJ={vender:'売',donar:'寄',regalar:'贈',tirar:'捨'};
 var KOANS=['Poseer menos no es perder, es encontrar espacio para lo esencial.','El vacío no es ausencia. Es posibilidad.','Lo que sueltas con gratitud vuelve como libertad.','Cada objeto que liberas es un paso hacia la claridad.','El espacio vacío es el más valioso de la casa.','Simplificar es el arte de saber qué merece quedarse.','No se trata de tener poco, sino de tener lo justo.'];
 
 var db=[];
-var state={currentAction:null,currentTab:'process',addSpace:'living',editSpace:'living',editId:null,soldId:null,addQty:1,editQty:1,lastBackup:0,changesSinceBackup:0,sortMode:'date',confirmCallback:null};
+var state={currentAction:null,currentTab:'process',addSpace:'living',editSpace:'living',editId:null,soldId:null,addQty:1,editQty:1,lastBackup:0,changesSinceBackup:0,sortMode:'date',confirmCallback:null,addPhoto:'',editPhoto:''};
 var navButtons=document.querySelectorAll('.ni');
 
 function loadData(){try{var r=localStorage.getItem('kuhakuDB');if(r)db=JSON.parse(r);var m=localStorage.getItem('kuhakuMeta');if(m){var p=JSON.parse(m);state.lastBackup=p.lastBackup||0;state.changesSinceBackup=p.changes||0;}}catch(e){db=[];}}
-function saveData(){localStorage.setItem('kuhakuDB',JSON.stringify(db));state.changesSinceBackup++;localStorage.setItem('kuhakuMeta',JSON.stringify({lastBackup:state.lastBackup,changes:state.changesSinceBackup}));checkBackupStatus();updateHome();}
+function saveData(){try{localStorage.setItem('kuhakuDB',JSON.stringify(db));}catch(e){showToast('Sin espacio: quita alguna foto');return false;}state.changesSinceBackup++;try{localStorage.setItem('kuhakuMeta',JSON.stringify({lastBackup:state.lastBackup,changes:state.changesSinceBackup}));}catch(e){}checkBackupStatus();updateHome();return true;}
 function findItem(id){for(var i=0;i<db.length;i++){if(db[i].id===id)return db[i];}return null;}
 
 var toastTimer=null;
 function showToast(msg){var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2000);}
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+var STEP_SUGS={vender:['Hacer foto para el anuncio','Publicar anuncio','Responder mensajes'],donar:['Llevar a donar','Preparar bolsa'],regalar:['Entregar','Avisar a quien lo recibe'],tirar:['Bajar a contenedor','Meter en bolsa de basura'],conservar:['Buscarle su sitio']};
+function renderStepSugs(cid,act,inputId){var c=document.getElementById(cid);if(!c)return;c.innerHTML='';(STEP_SUGS[act]||[]).forEach(function(t){var b=document.createElement('button');b.type='button';b.className='step-sug';b.textContent=t;b.onclick=function(){document.getElementById(inputId).value=t;};c.appendChild(b);});}
+function setPhotoPreview(mode){var data=mode==='add'?state.addPhoto:state.editPhoto;var img=document.getElementById(mode==='add'?'add-photo-preview':'ed-photo-preview');var rm=document.getElementById(mode==='add'?'add-photo-remove':'ed-photo-remove');if(data){img.src=data;img.style.display='block';rm.style.display='block';}else{img.removeAttribute('src');img.style.display='none';rm.style.display='none';}}
+function clearPhoto(mode){if(mode==='add')state.addPhoto='';else state.editPhoto='';setPhotoPreview(mode);}
+function handlePhoto(input,mode){var f=input.files&&input.files[0];input.value='';if(!f)return;var url=URL.createObjectURL(f);var img=new Image();img.onload=function(){URL.revokeObjectURL(url);var max=800;var scale=Math.min(1,max/Math.max(img.width,img.height));var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);var data=cv.toDataURL('image/jpeg',0.72);if(mode==='add')state.addPhoto=data;else state.editPhoto=data;setPhotoPreview(mode);showToast('Foto lista ✓');};img.onerror=function(){URL.revokeObjectURL(url);showToast('No se pudo leer la foto');};img.src=url;}
+function dueInfo(item){if(!item.due)return null;var today=new Date();today.setHours(0,0,0,0);var d=new Date(item.due+'T00:00:00');if(isNaN(d))return null;var diff=Math.round((d-today)/864e5);var label=diff<0?'Vencida · '+item.due:diff===0?'Hoy · '+item.due:'Fecha · '+item.due;return{diff:diff,label:label,cls:diff<0?'overdue':diff===0?'today':''};}
+function renderToday(){var c=document.getElementById('today-list');if(!c)return;var active=db.filter(function(i){return i.st==='active';});active.sort(function(a,b){var da=a.due?new Date(a.due+'T00:00:00').getTime():Infinity;var dbd=b.due?new Date(b.due+'T00:00:00').getTime():Infinity;if(da!==dbd)return da-dbd;return (a.ts||0)-(b.ts||0);});c.innerHTML='';if(!active.length){c.innerHTML='<div class="today-empty">Nada pendiente. El vacío respira.</div>';return;}var prev=state.currentTab;state.currentTab='process';active.slice(0,3).forEach(function(i){c.appendChild(createItemCard(i));});state.currentTab=prev;}
 function checkBackupStatus(){var d=(Date.now()-state.lastBackup)/864e5;var n=(state.changesSinceBackup>5)||(d>7&&state.changesSinceBackup>0);document.getElementById('settings-dot').style.display=n?'block':'none';document.getElementById('backup-status').style.display=n?'block':'none';}
 
 function go(screenId,btn){
@@ -494,15 +528,15 @@ function renderChips(cid,sel,onSel){var c=document.getElementById(cid);c.innerHT
 function refreshAllChips(){renderChips('add-chips',state.addSpace,function(id){state.addSpace=id;refreshAllChips();});renderChips('ed-chips',state.editSpace,function(id){state.editSpace=id;refreshAllChips();});}
 
 function renderDecisionGrid(){var g=document.getElementById('decision-grid');g.innerHTML='';DECISIONS.forEach(function(d){var b=document.createElement('button');b.className='d-btn'+(d.wide?' w2':'');b.textContent=d.label;b.onclick=function(){selectDecision(b,d.id);};g.appendChild(b);});}
-function selectDecision(btn,action){var btns=document.querySelectorAll('.d-btn');for(var i=0;i<btns.length;i++)btns[i].classList.remove('sel','sel-v');if(action==='vender'){btn.classList.add('sel-v');document.getElementById('price-box').style.display='block';}else{btn.classList.add('sel');document.getElementById('price-box').style.display='none';}state.currentAction=action;}
+function selectDecision(btn,action){var btns=document.querySelectorAll('.d-btn');for(var i=0;i<btns.length;i++)btns[i].classList.remove('sel','sel-v');if(action==='vender'){btn.classList.add('sel-v');document.getElementById('price-box').style.display='block';}else{btn.classList.add('sel');document.getElementById('price-box').style.display='none';}state.currentAction=action;renderStepSugs('add-step-sugs',action,'inp-next');}
 function adjustQty(mode,delta){if(mode==='add'){state.addQty=Math.max(1,state.addQty+delta);document.getElementById('add-qty').textContent=state.addQty;}else{state.editQty=Math.max(1,state.editQty+delta);document.getElementById('edit-qty').textContent=state.editQty;}}
 
 function saveNewItem(){
     var name=document.getElementById('inp-name').value.trim();
     if(!name||!state.currentAction){showToast('Completa nombre y decisión');return;}
-    var item={id:Date.now(),name:name,qty:state.addQty,act:state.currentAction,space:state.addSpace,price:document.getElementById('inp-price').value||0,final:0,st:state.currentAction==='conservar'?'kept':'active',date:new Date().toLocaleDateString(),ts:Date.now()};
-    db.push(item);saveData();showToast('Registrado ✓');
-    document.getElementById('inp-name').value='';document.getElementById('inp-price').value='';state.addQty=1;document.getElementById('add-qty').textContent='1';
+    var item={id:Date.now(),name:name,qty:state.addQty,act:state.currentAction,space:state.addSpace,price:document.getElementById('inp-price').value||0,final:0,st:state.currentAction==='conservar'?'kept':'active',date:new Date().toLocaleDateString(),ts:Date.now(),photo:state.addPhoto||'',nextStep:document.getElementById('inp-next').value.trim(),due:document.getElementById('inp-due').value||''};
+    db.push(item);if(!saveData()){db.pop();return;}showToast('Registrado ✓');
+    document.getElementById('inp-name').value='';document.getElementById('inp-price').value='';document.getElementById('inp-next').value='';document.getElementById('inp-due').value='';clearPhoto('add');document.getElementById('add-step-sugs').innerHTML='';state.addQty=1;document.getElementById('add-qty').textContent='1';
     var btns=document.querySelectorAll('.d-btn');for(var i=0;i<btns.length;i++)btns[i].classList.remove('sel','sel-v');
     state.currentAction=null;document.getElementById('price-box').style.display='none';
     if(item.st==='kept')go('screen-santuario',navButtons[2]);else go('screen-list',navButtons[3]);
@@ -556,7 +590,7 @@ function renderSantuario(){
             
             var qtyBadge=item.qty>1?'<span class="cha-item-qty">× '+item.qty+'</span>':'';
 
-            el.innerHTML='<div class="cha-item-body"><div class="cha-item-name">'+item.name+'</div><div class="cha-item-meta">'+qtyBadge+'</div></div><div class="cha-item-actions"><button class="cha-btn" onclick="openEdit('+item.id+')">'+ICONS.edit+'</button><button class="cha-btn" onclick="moveFromKeep('+item.id+')">'+ICONS.logout+'</button><button class="cha-btn danger" onclick="deleteItem('+item.id+')">'+ICONS.close+'</button></div>';
+            el.innerHTML=(item.photo?'<img class="cha-thumb" src="'+item.photo+'" alt="">':'')+'<div class="cha-item-body"><div class="cha-item-name">'+esc(item.name)+'</div><div class="cha-item-meta">'+qtyBadge+'</div></div><div class="cha-item-actions"><button class="cha-btn" onclick="openEdit('+item.id+')">'+ICONS.edit+'</button><button class="cha-btn" onclick="moveFromKeep('+item.id+')">'+ICONS.logout+'</button><button class="cha-btn danger" onclick="deleteItem('+item.id+')">'+ICONS.close+'</button></div>';
             itemsCol.appendChild(el);
         }
 
@@ -612,10 +646,10 @@ function renderList(){
     }
 }
 
-function createItemCard(item){var card=document.createElement('div');card.className='ic';var space=null;for(var i=0;i<SPACES.length;i++){if(SPACES[i].id===(item.space||'living')){space=SPACES[i];break;}}var spaceIcon=space?space.icon:ICONS.living;var qtyBadge=item.qty>1?'<span class="ic-q">×'+item.qty+'</span>':'';var daysAgo=Math.floor((Date.now()-(item.ts||Date.now()))/864e5);var dateText=daysAgo===0?'Hoy':daysAgo+'d';var isAlert=state.currentTab==='process'&&daysAgo>30;var meta='';if(state.currentTab==='process'&&item.act==='vender')meta='<div class="ic-p">Meta: '+item.price+'€</div>';else if(state.currentTab==='sold'&&item.act==='vender')meta='<div class="ic-p won">+'+item.final+'€</div>';else if(state.currentTab==='sold')meta='<div class="ic-m">'+(GROUP_LABELS[item.act]||item.act)+' ✓</div>';else meta='<div class="ic-m">'+(GROUP_LABELS[item.act]||item.act)+'</div>';var buttons='';if(state.currentTab==='process'){var eb='<button class="ib" onclick="openEdit('+item.id+')">✎</button>';if(item.act==='vender')buttons=eb+'<button class="ab rd" onclick="openSoldOverlay('+item.id+')">Vendido</button>';else buttons=eb+'<button class="ab dk" onclick="markDone('+item.id+')">Listo</button>';}else{var ex='';if(item.act==='vender')ex='<button class="cb price-edit" onclick="editFinalPrice('+item.id+')">'+ICONS.price+'</button>';buttons=ex+'<button class="cb" onclick="moveToKeep('+item.id+')">'+ICONS.temple+'</button><button class="cb" onclick="restoreToProcess('+item.id+')">'+ICONS.back+'</button><button class="cb del" onclick="deleteItem('+item.id+')">'+ICONS.close+'</button>';}card.innerHTML='<div class="ic-top"><div class="ic-l"><div class="ic-i">'+spaceIcon+'</div><span class="ic-n">'+item.name+'</span>'+qtyBadge+'</div><div class="ic-d'+(isAlert?' alert':'')+'">'+dateText+'</div></div><div class="ic-bot">'+meta+'<div class="ic-btns">'+buttons+'</div></div>';return card;}
+function createItemCard(item){var card=document.createElement('div');card.className='ic';var space=null;for(var i=0;i<SPACES.length;i++){if(SPACES[i].id===(item.space||'living')){space=SPACES[i];break;}}var spaceIcon=space?space.icon:ICONS.living;var qtyBadge=item.qty>1?'<span class="ic-q">×'+item.qty+'</span>':'';var daysAgo=Math.floor((Date.now()-(item.ts||Date.now()))/864e5);var dateText=daysAgo===0?'Hoy':daysAgo+'d';var isAlert=state.currentTab==='process'&&daysAgo>30;var meta='';if(state.currentTab==='process'&&item.act==='vender')meta='<div class="ic-p">Meta: '+esc(item.price)+'€</div>';else if(state.currentTab==='sold'&&item.act==='vender')meta='<div class="ic-p won">+'+esc(item.final)+'€</div>';else if(state.currentTab==='sold')meta='<div class="ic-m">'+(GROUP_LABELS[item.act]||esc(item.act))+' ✓</div>';else meta='<div class="ic-m">'+(GROUP_LABELS[item.act]||esc(item.act))+'</div>';var buttons='';if(state.currentTab==='process'){var eb='<button class="ib" onclick="openEdit('+item.id+')">✎</button>';if(item.act==='vender')buttons=eb+'<button class="ab rd" onclick="openSoldOverlay('+item.id+')">Vendido</button>';else buttons=eb+'<button class="ab dk" onclick="markDone('+item.id+')">Listo</button>';}else{var ex='';if(item.act==='vender')ex='<button class="cb price-edit" onclick="editFinalPrice('+item.id+')">'+ICONS.price+'</button>';buttons=ex+'<button class="cb" onclick="moveToKeep('+item.id+')">'+ICONS.temple+'</button><button class="cb" onclick="restoreToProcess('+item.id+')">'+ICONS.back+'</button><button class="cb del" onclick="deleteItem('+item.id+')">'+ICONS.close+'</button>';}var thumb=item.photo?'<img class="ic-thumb" src="'+item.photo+'" alt="">':'<div class="ic-i">'+spaceIcon+'</div>';var due=dueInfo(item);var extra='';if(item.nextStep)extra+='<div class="ic-next"><b>Siguiente:</b> '+esc(item.nextStep)+'</div>';if(due)extra+='<div class="ic-due '+due.cls+'">'+due.label+'</div>';card.innerHTML='<div class="ic-top"><div class="ic-l">'+thumb+'<span class="ic-n">'+esc(item.name)+'</span>'+qtyBadge+'</div><div class="ic-d'+(isAlert?' alert':'')+'">'+dateText+'</div></div>'+extra+'<div class="ic-bot">'+meta+'<div class="ic-btns">'+buttons+'</div></div>';return card;}
 
-function openEdit(id){state.editId=id;var i=findItem(id);if(!i)return;document.getElementById('ed-name').value=i.name;state.editQty=i.qty||1;document.getElementById('edit-qty').textContent=state.editQty;state.editSpace=i.space||'living';refreshAllChips();openOverlay('ov-edit');}
-function saveEdit(){if(!state.editId)return;var i=findItem(state.editId);var n=document.getElementById('ed-name').value.trim();if(!n||!i)return;i.name=n;i.space=state.editSpace;i.qty=state.editQty;saveData();renderList();renderSantuario();closeOverlay('ov-edit');showToast('Guardado ✓');}
+function openEdit(id){state.editId=id;var i=findItem(id);if(!i)return;document.getElementById('ed-name').value=i.name;state.editQty=i.qty||1;document.getElementById('edit-qty').textContent=state.editQty;state.editSpace=i.space||'living';state.editPhoto=i.photo||'';setPhotoPreview('edit');document.getElementById('ed-next').value=i.nextStep||'';document.getElementById('ed-due').value=i.due||'';renderStepSugs('ed-step-sugs',i.act,'ed-next');refreshAllChips();openOverlay('ov-edit');}
+function saveEdit(){if(!state.editId)return;var i=findItem(state.editId);var n=document.getElementById('ed-name').value.trim();if(!n||!i)return;var old={name:i.name,space:i.space,qty:i.qty,photo:i.photo,nextStep:i.nextStep,due:i.due};i.name=n;i.space=state.editSpace;i.qty=state.editQty;i.photo=state.editPhoto||'';i.nextStep=document.getElementById('ed-next').value.trim();i.due=document.getElementById('ed-due').value||'';if(!saveData()){i.name=old.name;i.space=old.space;i.qty=old.qty;i.photo=old.photo;i.nextStep=old.nextStep;i.due=old.due;return;}renderList();renderSantuario();closeOverlay('ov-edit');showToast('Guardado ✓');}
 
 function openOverlay(id){var el=document.getElementById(id);el.style.display='flex';el.classList.add('visible');}
 function closeOverlay(id){var el=document.getElementById(id);el.classList.remove('visible');setTimeout(function(){el.style.display='none';},50);state.editId=null;state.soldId=null;state.confirmCallback=null;}
@@ -658,6 +692,7 @@ function updateHome(){
     document.getElementById('ss-pend').textContent=ac;
     document.getElementById('ss-done').textContent=dc;
     document.getElementById('ss-earn').textContent=earned+'€';
+    renderToday();
 }
 
 function exportData(){
@@ -667,7 +702,7 @@ function exportData(){
     }else{downloadFile(json);}
 }
 function downloadFile(content){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}));a.download='kuhaku.json';document.body.appendChild(a);a.click();a.remove();showToast('Descargado ✓');}
-function importData(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){try{var p=JSON.parse(e.target.result);if(!Array.isArray(p))throw new Error('bad');db=p;saveData();renderSantuario();renderList();showToast('Datos cargados ✓');}catch(err){showToast('Error al cargar');}};r.readAsText(f);input.value='';}
+function importData(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){try{var p=JSON.parse(e.target.result);if(!Array.isArray(p))throw new Error('bad');db=p.map(function(i){if(i.photo&&String(i.photo).indexOf('data:image/')!==0)i.photo='';i.nextStep=i.nextStep||'';i.due=i.due||'';return i;});if(!saveData()){showToast('Sin espacio para cargar');return;}renderSantuario();renderList();showToast('Datos cargados ✓');}catch(err){showToast('Error al cargar');}};r.readAsText(f);input.value='';}
 
 function init(){loadData();refreshAllChips();renderDecisionGrid();checkBackupStatus();updateHome();document.getElementById('koan-text').textContent='「 '+KOANS[Math.floor(Math.random()*KOANS.length)]+' 」';var h=new Date().getHours();document.getElementById('greeting').textContent=h<12?'おはよう Buenos días':h<19?'こんにちは Buenas tardes':'こんばんは Buenas noches';}
 init();
